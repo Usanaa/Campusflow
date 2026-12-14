@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import empty_state, status_badge %}
+{% block title %}Session Records{% endblock %}
+{% block page_title %}Attendance Session #{{ sess.id }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ sess.subject.code }} - {{ sess.subject.name }} ({{ sess.class_group.name }}-{{ sess.class_group.section }})</h2>
+    <a href="{{ url_for('admin.attendance') }}" class="btn btn-outline btn-sm">Back to Attendance</a>
+  </div>
+  <p>
+    <strong>Date:</strong> {{ sess.session_date }} &bull;
+    <strong>Period:</strong> {{ sess.period_number }} &bull;
+    <strong>Teacher:</strong> {{ sess.teacher.user.full_name }} &bull;
+    <strong>State:</strong> {{ status_badge('Finalized' if sess.is_finalized else 'Active') }}
+  </p>
+
+  {% if not records %}
+    {{ empty_state('No student records in this session yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Register No</th><th>Student Name</th><th>Status</th><th>Method</th><th>Correction Reason</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td><strong>{{ r.student.register_number }}</strong></td>
+              <td>{{ r.student.user.full_name }}</td>
+              <td>{{ status_badge(r.status) }}</td>
+              <td>{{ r.marked_via|upper }}</td>
+              <td>{{ r.correction_reason or '-' }}</td>
+              <td><a href="{{ url_for('admin.correct_attendance', record_id=r.id) }}" class="btn btn-outline btn-sm">Correct with Audit</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

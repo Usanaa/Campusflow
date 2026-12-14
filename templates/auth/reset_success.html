@@ -1,0 +1,11 @@
+{% extends 'auth/_auth_layout.html' %}
+{% block title %}Password Reset Complete{% endblock %}
+{% block heading %}Password Reset Successful{% endblock %}
+{% block subheading %}Your CampusFlow password has been securely updated in PostgreSQL.{% endblock %}
+{% block body %}
+<div class="alert alert-success" role="status">
+  All prior login sessions and verification codes have been invalidated. You may now sign in with your new password.
+</div>
+
+<a href="{{ url_for('auth.login') }}" class="btn btn-primary w-full">Proceed to Sign In</a>
+{% endblock %}

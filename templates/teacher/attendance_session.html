@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Live Attendance Session{% endblock %}
+{% block head_extra %}
+  {% if not sess.is_finalized and not is_expired and refresh_seconds > 0 %}
+    <meta http-equiv="refresh" content="{{ refresh_seconds }}">
+  {% endif %}
+{% endblock %}
+{% block page_title %}Attendance Session #{{ sess.id }} &mdash; {{ sess.subject.code }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Session QR Code (Auto-Refreshes Every {{ rotation_seconds }}s)</h2>
+      {{ status_badge('Finalized' if sess.is_finalized else ('Expired' if is_expired else 'Active')) }}
+    </div>
+    <div class="qr-showcase">
+      {% if sess.qr_image_filename %}
+        <img src="{{ url_for('common.serve_qr_image', session_id=sess.id, v=active_challenge.id if active_challenge else 0) }}" alt="Attendance Session QR Code">
+      {% endif %}
+      <p class="mt-md mb-sm"><strong>Active QR Token:</strong> <code>{{ sess.qr_token }}</code></p>
+      {% if active_challenge %}
+        <p class="note-accent mb-sm">
+          <strong>30s Window:</strong> Challenge #{{ active_challenge.id }} &bull; Refreshing in ~{{ refresh_seconds }}s (UTC expiry: {{ active_challenge.expires_at.strftime('%H:%M:%S') }})
+        </p>
+      {% endif %}
+      <p class="meta-text">
+        Session Window Expires UTC: {{ sess.expires_at.strftime('%Y-%m-%d %H:%M:%S') }}
+      </p>
+      {% if not sess.is_finalized %}
+        <div class="action-group action-group-center mt-md">
+          <a href="{{ url_for('common.serve_qr_image', session_id=sess.id, v=active_challenge.id if active_challenge else 0) }}" download="campusflow_qr_session_{{ sess.id }}.png" class="btn btn-outline btn-sm">Download QR PNG</a>
+          <form method="post" class="inline-form">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="regenerate_qr">
+            <button type="submit" class="btn btn-teal btn-sm">Regenerate QR</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Session Summary</h2></div>
+    <p>
+      <strong>Class:</strong> {{ sess.class_group.name ~ '-' ~ sess.class_group.section if sess.class_group else 'N/A' }}<br>
+      <strong>Subject:</strong> {{ sess.subject.code }} - {{ sess.subject.name }}<br>
+      <strong>Date &amp; Period:</strong> {{ sess.session_date }} &bull; Period {{ sess.period_number }}<br>
+      <strong>Topic:</strong> {{ sess.topic or 'N/A' }}<br>
+      <strong>QR Submissions:</strong> {{ qr_count }} &bull; <strong>Present Total:</strong> {{ present_count }} / {{ enrolled_students|length }}
+    </p>
+    <div class="action-group mt-md">
+      <a href="{{ url_for('teacher.attendance_session', session_id=sess.id) }}" class="btn btn-outline btn-sm">Refresh Submissions</a>
+      {% if not sess.is_finalized %}
+        <form method="post" class="inline-form">
+          {{ csrf_input() }}
+          <input type="hidden" name="action" value="finalize">
+          <button type="submit" class="btn btn-primary btn-sm">Submit &amp; Finalize Session</button>
+        </form>
+      {% endif %}
+    </div>
+    <p class="meta-text mt-md">
+      Finalizing closes the QR code, applies approved Leave/OD policy to unmarked students, marks remaining unmarked students as Absent, and issues low-attendance alerts.
+    </p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Student Attendance Roster ({{ enrolled_students|length }})</h2></div>
+  {% if not enrolled_students %}
+    {{ empty_state('No students enrolled in this class') }}
+  {% else %}
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="manual_save">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Register No</th><th>Student Name</th><th>Current Status</th><th>Method</th><th>Mark / Update</th><th>Audit Correction</th></tr></thead>
+          <tbody>
+            {% for stu in enrolled_students %}
+              {% set rec = record_by_student.get(stu.id) %}
+              <tr>
+                <td><strong>{{ stu.register_number }}</strong></td>
+                <td>{{ stu.user.full_name }}</td>
+                <td>{{ status_badge(rec.status) if rec else status_badge('Unmarked') }}</td>
+                <td>{{ rec.marked_via|upper if rec else '-' }}</td>
+                <td>
+                  {% if not sess.is_finalized %}
+                    <label for="status_{{ stu.id }}" class="sr-only">Attendance status for {{ stu.register_number }}</label>
+                    <select id="status_{{ stu.id }}" name="status_{{ stu.id }}">
+                      <option value="">-- Keep / Unmarked --</option>
+                      {% for opt in ['Present', 'Absent', 'Late', 'OD', 'Excused'] %}
+                        <option value="{{ opt }}" {{ 'selected' if rec and (rec.status or '')|lower == opt|lower }}>{{ opt }}</option>
+                      {% endfor %}
+                    </select>
+                  {% else %}
+                    Locked (Finalized)
+                  {% endif %}
+                </td>
+                <td>
+                  {% if rec %}
+                    <a href="{{ url_for('teacher.correct_attendance', record_id=rec.id) }}" class="btn btn-outline btn-sm">Correct</a>
+                  {% else %}-{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not sess.is_finalized %}
+        <div class="mt-md">
+          <button type="submit" class="btn btn-teal">Save Manual Marks</button>
+        </div>
+      {% endif %}
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found{% endblock %}
+{% block page_title %}404 - Page Not Found{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Resource Not Found</h2></div>
+  <p>The requested CampusFlow page could not be found.</p>
+  <a href="{{ url_for('common.index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

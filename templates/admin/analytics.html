@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, attendance_bar, empty_state %}
+{% block title %}Analytics &amp; AI{% endblock %}
+{% block page_title %}Attendance Analytics &amp; AI Risk Prediction{% endblock %}
+{% block content %}
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label for="department_id">Filter by Department</label>
+    <select id="department_id" name="department_id">
+      <option value="">All Departments</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if filters.department_id == d.id }}>{{ d.code }} - {{ d.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="class_id">Filter by Class</label>
+    <select id="class_id" name="class_id">
+      <option value="">All Classes</option>
+      {% for c in classes %}<option value="{{ c.id }}" {{ 'selected' if filters.class_id == c.id }}>{{ c.name }}-{{ c.section }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="action-group">
+    <button type="submit" class="btn btn-primary">Update Analytics</button>
+    <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<section class="stats-grid" aria-label="Analytics Summary">
+  {{ stat_card('Total Records', bundle.total_records, 'PostgreSQL attendance entries') }}
+  {{ stat_card('Present Count', bundle.present_count, 'Including policy OD/Excused', 'teal') }}
+  {{ stat_card('Absent Count', bundle.absent_count, 'Total absences recorded', 'danger') }}
+  {{ stat_card('Overall Rate', bundle.overall_percentage ~ '%', 'Threshold: ' ~ bundle.threshold ~ '%', 'purple') }}
+</section>
+
+{% if bundle.charts.present_absent or bundle.charts.monthly_trend or bundle.charts.subject_bar %}
+<div class="grid-2">
+  {% if bundle.charts.present_absent %}
+  <section class="panel text-center">
+    <div class="panel-header"><h2 class="panel-title">Present vs Absent</h2></div>
+    <img class="chart-img" src="{{ url_for('common.serve_chart_image', filename=bundle.charts.present_absent) }}" alt="Present vs Absent Chart">
+  </section>
+  {% endif %}
+  {% if bundle.charts.monthly_trend %}
+  <section class="panel text-center">
+    <div class="panel-header"><h2 class="panel-title">Monthly Trend</h2></div>
+    <img class="chart-img" src="{{ url_for('common.serve_chart_image', filename=bundle.charts.monthly_trend) }}" alt="Monthly Attendance Trend">
+  </section>
+  {% endif %}
+  {% if bundle.charts.subject_bar %}
+  <section class="panel text-center">
+    <div class="panel-header"><h2 class="panel-title">Subject-Wise Attendance</h2></div>
+    <img class="chart-img" src="{{ url_for('common.serve_chart_image', filename=bundle.charts.subject_bar) }}" alt="Subject Attendance Chart">
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">AI Attendance Risk Predictions (Actual vs Predicted)</h2>
+  </div>
+  <p class="meta-text mb-md">
+    <strong>Notice:</strong> <em>Actual %</em> reflects recorded PostgreSQL sessions; <em>Projected %</em> is a computed 10-session trend estimate based on recent attendance trajectory.
+  </p>
+  {% if not bundle.risk_predictions %}
+    {{ empty_state('No students available for AI risk analysis') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Register No</th><th>Student</th><th>Actual % (Recorded)</th><th>Recent Rate</th><th>Predicted % (Est.)</th><th>Trend</th><th>Risk</th><th>Guidance</th></tr></thead>
+        <tbody>
+          {% for r in bundle.risk_predictions %}
+            <tr>
+              <td><strong>{{ r.student.register_number }}</strong></td>
+              <td>{{ r.student.user.full_name }}</td>
+              <td>{{ r.actual.percentage }}% ({{ r.actual.present_periods }}/{{ r.actual.total_conducted }})</td>
+              <td>{{ r.recent_rate ~ '%' if r.recent_rate is not none else 'N/A' }}</td>
+              <td><strong>{{ r.predicted_percentage ~ '%' if r.predicted_percentage is not none else 'Insufficient Data' }}</strong></td>
+              <td>{{ status_badge(r.trend_direction) }}</td>
+              <td>{{ status_badge(r.risk_level) }}</td>
+              <td class="meta-text">{{ r.suggestions[0] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Department-Wise Breakdown</h2></div>
+    {% if not bundle.dept_rows %}{{ empty_state('No department attendance data yet') }}{% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Department</th><th>Present</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>
+          {% for row in bundle.dept_rows %}
+            <tr><td>{{ row.label }}</td><td>{{ row.present }}</td><td>{{ row.total }}</td><td class="col-progress"><strong>{{ row.percentage }}%</strong>{{ attendance_bar(row.percentage, bundle.threshold) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Class-Wise Breakdown</h2></div>
+    {% if not bundle.class_rows %}{{ empty_state('No class attendance data yet') }}{% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Class</th><th>Present</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>
+          {% for row in bundle.class_rows %}
+            <tr><td>{{ row.label }}</td><td>{{ row.present }}</td><td>{{ row.total }}</td><td class="col-progress"><strong>{{ row.percentage }}%</strong>{{ attendance_bar(row.percentage, bundle.threshold) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

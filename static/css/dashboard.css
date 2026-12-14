@@ -1,0 +1,108 @@
+/* CampusFlow Dashboard KPIs, QR Showcase, Charts & Chatbot */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--royal-600), var(--purple-600), var(--teal-500));
+}
+
+.stat-card.teal::before {
+  background: linear-gradient(90deg, var(--teal-600), var(--teal-500));
+}
+
+.stat-card.purple::before {
+  background: linear-gradient(90deg, var(--purple-700), var(--purple-600));
+}
+
+.stat-card.danger::before {
+  background: linear-gradient(90deg, #dc2626, #f97316);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin: 0.35rem 0 0.15rem;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.stat-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* QR Showcase & Analytics Charts */
+.qr-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--bg-soft);
+  border: 2px dashed #93c5fd;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.qr-showcase img {
+  max-width: 240px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+.chart-img {
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  display: block;
+  margin: 0 auto;
+}
+
+.chat-reply {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import empty_state %}
+{% block title %}Reports &amp; Export{% endblock %}
+{% block page_title %}Attendance Reports (PDF &amp; Excel){% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Configure &amp; Export Report</h2></div>
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="report_type">Report Type</label>
+      <select id="report_type" name="report_type">
+        <option value="student" {{ 'selected' if filters.report_type == 'student' }}>Student-Wise</option>
+        <option value="class" {{ 'selected' if filters.report_type == 'class' }}>Class-Wise</option>
+        <option value="subject" {{ 'selected' if filters.report_type == 'subject' }}>Subject-Wise</option>
+        <option value="monthly" {{ 'selected' if filters.report_type == 'monthly' }}>Monthly</option>
+        <option value="semester" {{ 'selected' if filters.report_type == 'semester' }}>Semester / Session</option>
+        <option value="low_attendance" {{ 'selected' if filters.report_type == 'low_attendance' }}>Low Attendance</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="class_id">Class</label>
+      <select id="class_id" name="class_id">
+        <option value="">All Classes</option>
+        {% for c in classes %}<option value="{{ c.id }}" {{ 'selected' if filters.class_id == c.id }}>{{ c.name }}-{{ c.section }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="subject_id">Subject</label>
+      <select id="subject_id" name="subject_id">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if filters.subject_id == s.id }}>{{ s.code }} - {{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="month">Month (YYYY-MM)</label>
+      <input type="text" id="month" name="month" value="{{ filters.month }}" placeholder="e.g. 2026-12">
+    </div>
+    <div class="action-group">
+      <button type="submit" class="btn btn-primary">Preview</button>
+      <button type="submit" name="export" value="pdf" class="btn btn-danger">Export PDF</button>
+      <button type="submit" name="export" value="excel" class="btn btn-teal">Export Excel</button>
+    </div>
+  </form>
+
+  <h3 class="mt-sm">{{ title }}</h3>
+  {% if not rows %}
+    {{ empty_state('No report rows match these filters') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

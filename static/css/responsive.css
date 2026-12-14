@@ -1,0 +1,86 @@
+/* CampusFlow Responsive Breakpoints (Laptop, Tablet, Mobile) */
+
+@media (max-width: 1200px) {
+  .topbar {
+    padding: 0.8rem 1.25rem;
+  }
+
+  .content-wrap {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    z-index: 40;
+    transition: left 0.22s ease;
+  }
+
+  .nav-toggle-input:checked ~ .sidebar {
+    left: 0;
+  }
+
+  .nav-toggle-input:checked ~ .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 30;
+  }
+
+  .topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .content-wrap {
+    padding: 1rem;
+  }
+
+  .app-footer {
+    padding: 0.9rem 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid,
+  .grid-2,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .auth-page {
+    padding: 1rem;
+  }
+
+  .auth-card {
+    padding: 1.4rem;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-bar .form-group {
+    min-width: 0;
+    width: 100%;
+  }
+}

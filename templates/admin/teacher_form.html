@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}{{ 'Edit Teacher' if teacher else 'Add Teacher' }}{% endblock %}
+{% block page_title %}{{ 'Edit Teacher: ' ~ teacher.employee_id if teacher else 'Register New Teacher' }}{% endblock %}
+{% block content %}
+<div class="panel panel-lg">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ 'Update Teacher Profile' if teacher else 'Create Teacher Account' }}</h2>
+    <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline btn-sm">Back to Teachers</a>
+  </div>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full_name">Full Name *</label>
+        <input type="text" id="full_name" name="full_name" required value="{{ teacher.user.full_name if teacher else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="employee_id">Employee ID *</label>
+        <input type="text" id="employee_id" name="employee_id" required value="{{ teacher.employee_id if teacher else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="email">Institutional Email *</label>
+        <input type="email" id="email" name="email" required value="{{ teacher.user.email if teacher else '' }}">
+      </div>
+      {% if not teacher %}
+      <div class="form-group">
+        <label for="username">Login Username *</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Initial Password (min 6 chars) *</label>
+        <input type="password" id="password" name="password" required minlength="6">
+      </div>
+      {% else %}
+      <div class="form-group">
+        <label for="new_password">Reset Password (optional)</label>
+        <input type="password" id="new_password" name="new_password" minlength="6">
+      </div>
+      <div class="form-group">
+        <label for="is_active">Access Status</label>
+        <select id="is_active" name="is_active">
+          <option value="1" {{ 'selected' if teacher.user.is_active }}>Active</option>
+          <option value="0" {{ 'selected' if not teacher.user.is_active }}>Deactivated</option>
+        </select>
+      </div>
+      {% endif %}
+      <div class="form-group">
+        <label for="department_id">Department *</label>
+        <select id="department_id" name="department_id" required>
+          <option value="">Select Department</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {{ 'selected' if teacher and teacher.department_id == d.id }}>{{ d.code }} - {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="designation">Designation</label>
+        <input type="text" id="designation" name="designation" value="{{ teacher.designation if teacher else 'Assistant Professor' }}">
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="{{ teacher.phone if teacher else '' }}">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Save Teacher' if teacher else 'Create Teacher' }}</button>
+  </form>
+</div>
+{% endblock %}

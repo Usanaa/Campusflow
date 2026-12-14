@@ -1,0 +1,143 @@
+{% from 'components/_macros.html' import csrf_input %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusFlow{% endblock %} | Smart QR Attendance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="app-shell">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-input" aria-label="Toggle navigation menu">
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CampusFlow Logo">
+        <div>
+          <span class="brand-title">CampusFlow</span>
+          <span class="brand-sub">{{ institution.institution_code if institution else 'Smart Attendance ERP' }}</span>
+        </div>
+      </div>
+
+      {% if current_user %}
+        {% set ep = request.endpoint or '' %}
+        {% if current_user.role == 'admin' %}
+          <div class="nav-section-label">Admin Portal</div>
+          <ul class="nav-list">
+            <li><a class="nav-link {{ 'active' if ep == 'admin.dashboard' }}" {{ 'aria-current="page"'|safe if ep == 'admin.dashboard' }} href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a class="nav-link {{ 'active' if 'admin.student' in ep or ep == 'admin.students' or ep == 'admin.add_student' or ep == 'admin.edit_student' or ep == 'admin.delete_student' }}" href="{{ url_for('admin.students') }}">Students</a></li>
+            <li><a class="nav-link {{ 'active' if 'admin.teacher' in ep or ep == 'admin.teachers' or ep == 'admin.add_teacher' or ep == 'admin.edit_teacher' }}" href="{{ url_for('admin.teachers') }}">Teachers</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.academics' }}" {{ 'aria-current="page"'|safe if ep == 'admin.academics' }} href="{{ url_for('admin.academics') }}">Academics</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.timetable' }}" {{ 'aria-current="page"'|safe if ep == 'admin.timetable' }} href="{{ url_for('admin.timetable') }}">Timetable</a></li>
+            <li><a class="nav-link {{ 'active' if 'admin.attendance' in ep or ep == 'admin.correct_attendance' }}" href="{{ url_for('admin.attendance') }}">Attendance</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.requests_view' }}" {{ 'aria-current="page"'|safe if ep == 'admin.requests_view' }} href="{{ url_for('admin.requests_view') }}">Leave &amp; OD</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.analytics' }}" {{ 'aria-current="page"'|safe if ep == 'admin.analytics' }} href="{{ url_for('admin.analytics') }}">Analytics &amp; AI</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.reports' }}" {{ 'aria-current="page"'|safe if ep == 'admin.reports' }} href="{{ url_for('admin.reports') }}">Reports (PDF/Excel)</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.announcements' }}" {{ 'aria-current="page"'|safe if ep == 'admin.announcements' }} href="{{ url_for('admin.announcements') }}">Announcements</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.chatbot' }}" {{ 'aria-current="page"'|safe if ep == 'admin.chatbot' }} href="{{ url_for('admin.chatbot') }}">AI Assistant</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.audit_logs' }}" {{ 'aria-current="page"'|safe if ep == 'admin.audit_logs' }} href="{{ url_for('admin.audit_logs') }}">Audit Logs</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'admin.settings' }}" {{ 'aria-current="page"'|safe if ep == 'admin.settings' }} href="{{ url_for('admin.settings') }}">Settings</a></li>
+          </ul>
+        {% elif current_user.role == 'teacher' %}
+          <div class="nav-section-label">Teacher Portal</div>
+          <ul class="nav-list">
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.dashboard' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.dashboard' }} href="{{ url_for('teacher.dashboard') }}">Dashboard</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.classes' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.classes' }} href="{{ url_for('teacher.classes') }}">Assigned Classes</a></li>
+            <li><a class="nav-link {{ 'active' if ep in ['teacher.students', 'teacher.student_detail', 'teacher.add_student', 'teacher.edit_student'] }}" href="{{ url_for('teacher.students') }}">Students</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.start_attendance' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.start_attendance' }} href="{{ url_for('teacher.start_attendance') }}">Start QR Attendance</a></li>
+            <li><a class="nav-link {{ 'active' if ep in ['teacher.attendance_history', 'teacher.attendance_session', 'teacher.correct_attendance'] }}" href="{{ url_for('teacher.attendance_history') }}">Attendance History</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.timetable' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.timetable' }} href="{{ url_for('teacher.timetable') }}">Timetable</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.requests_view' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.requests_view' }} href="{{ url_for('teacher.requests_view') }}">Leave &amp; OD Review</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.analytics' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.analytics' }} href="{{ url_for('teacher.analytics') }}">Analytics</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.reports' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.reports' }} href="{{ url_for('teacher.reports') }}">Reports (PDF/Excel)</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'teacher.chatbot' }}" {{ 'aria-current="page"'|safe if ep == 'teacher.chatbot' }} href="{{ url_for('teacher.chatbot') }}">AI Assistant</a></li>
+          </ul>
+        {% elif current_user.role == 'student' %}
+          <div class="nav-section-label">Student Portal</div>
+          <ul class="nav-list">
+            <li><a class="nav-link {{ 'active' if ep == 'student.dashboard' }}" {{ 'aria-current="page"'|safe if ep == 'student.dashboard' }} href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.qr_submit' }}" {{ 'aria-current="page"'|safe if ep == 'student.qr_submit' }} href="{{ url_for('student.qr_submit') }}">QR Attendance</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.attendance' }}" {{ 'aria-current="page"'|safe if ep == 'student.attendance' }} href="{{ url_for('student.attendance') }}">My Attendance</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.timetable' }}" {{ 'aria-current="page"'|safe if ep == 'student.timetable' }} href="{{ url_for('student.timetable') }}">Timetable</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.leave' }}" {{ 'aria-current="page"'|safe if ep == 'student.leave' }} href="{{ url_for('student.leave') }}">Apply Leave</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.on_duty' }}" {{ 'aria-current="page"'|safe if ep == 'student.on_duty' }} href="{{ url_for('student.on_duty') }}">Apply On-Duty</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.ai_insights' }}" {{ 'aria-current="page"'|safe if ep == 'student.ai_insights' }} href="{{ url_for('student.ai_insights') }}">AI Risk Insights</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.chatbot' }}" {{ 'aria-current="page"'|safe if ep == 'student.chatbot' }} href="{{ url_for('student.chatbot') }}">AI Assistant</a></li>
+            <li><a class="nav-link {{ 'active' if ep == 'student.profile' }}" {{ 'aria-current="page"'|safe if ep == 'student.profile' }} href="{{ url_for('student.profile') }}">My Profile</a></li>
+          </ul>
+        {% endif %}
+
+        <div class="nav-section-label">Account</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link {{ 'active' if ep == 'common.notifications' }}" {{ 'aria-current="page"'|safe if ep == 'common.notifications' }} href="{{ url_for('common.notifications') }}">
+              Notifications
+              {% if unread_notifications %}<span class="nav-pill">{{ unread_notifications }}</span>{% endif %}
+            </a>
+          </li>
+          <li><a class="nav-link {{ 'active' if ep == 'auth.change_password' }}" {{ 'aria-current="page"'|safe if ep == 'auth.change_password' }} href="{{ url_for('auth.change_password') }}">Change Password</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            {{ csrf_input() }}
+            <button type="submit" class="btn btn-outline btn-sm w-full">Sign Out</button>
+          </form>
+        </div>
+      {% endif %}
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <label for="nav-toggle" class="nav-toggle-btn">Menu</label>
+          <h1 class="page-title">{% block page_title %}CampusFlow{% endblock %}</h1>
+          {% if institution %}
+            <span class="inst-pill">{{ institution.institution_name }}</span>
+          {% endif %}
+        </div>
+        {% if current_user %}
+          <div class="topbar-right">
+            <a href="{{ url_for('common.notifications') }}" class="btn btn-outline btn-sm">
+              Alerts ({{ unread_notifications }})
+            </a>
+            <div class="user-chip">
+              <strong>{{ current_user.full_name }}</strong>
+              <span class="role-tag">{{ current_user.role }}</span>
+            </div>
+          </div>
+        {% endif %}
+      </header>
+
+      <main id="main-content" class="content-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              {% set cls = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+              <div class="alert alert-{{ cls }}" role="{{ 'alert' if cls == 'danger' else 'status' }}">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer">
+        <span>CampusFlow &mdash; Single-Institution AI-Powered Smart QR Attendance System</span>
+        <span>PostgreSQL-backed &bull; Server-Rendered HTML5 &amp; CSS3</span>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, status_badge %}
+{% block title %}Correct Attendance{% endblock %}
+{% block page_title %}Correct Attendance Record{% endblock %}
+{% block content %}
+<div class="panel panel-sm">
+  <div class="panel-header">
+    <h2 class="panel-title">Correct Attendance Record #{{ record.id }}</h2>
+    <a href="{{ url_for('teacher.attendance_session', session_id=record.session_id) }}" class="btn btn-outline btn-sm">Back to Session</a>
+  </div>
+  <p>
+    <strong>Student:</strong> {{ record.student.register_number }} - {{ record.student.user.full_name }}<br>
+    <strong>Subject:</strong> {{ record.session.subject.code }} ({{ record.session.session_date }})<br>
+    <strong>Current Status:</strong> {{ status_badge(record.status) }}
+  </p>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label for="status">New Status *</label>
+      <select id="status" name="status" required>
+        {% for opt in ['Present', 'Absent', 'Late', 'OD', 'Excused'] %}
+          <option value="{{ opt }}" {{ 'selected' if (record.status or '')|lower == opt|lower }}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="reason">Mandatory Reason (Audit Trail) *</label>
+      <textarea id="reason" name="reason" rows="3" required minlength="5" placeholder="Reason for attendance correction..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Correction</button>
+  </form>
+</div>
+{% endblock %}

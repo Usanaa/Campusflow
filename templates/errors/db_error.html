@@ -1,0 +1,23 @@
+{% extends 'auth/_auth_layout.html' %}
+{% block title %}PostgreSQL Connection Required{% endblock %}
+{% block card_size %}auth-card-lg{% endblock %}
+{% block heading %}PostgreSQL Connection Required{% endblock %}
+{% block subheading %}CampusFlow connects strictly to PostgreSQL (<code>campusflow_v2</code>) with no SQLite fallback.{% endblock %}
+{% block body %}
+<div class="alert alert-danger" role="alert">
+  <strong>Connection Status:</strong><br>
+  {{ error_message }}
+</div>
+<div class="panel panel-soft mb-md">
+  <h2 class="panel-title mb-sm">How to Configure Locally</h2>
+  <ol class="ordered-steps">
+    <li>Ensure PostgreSQL is running on port <code>5432</code> and database <code>campusflow_v2</code> exists.</li>
+    <li>Open <code>.env</code> in the project root and set:<br>
+      <code>DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/campusflow_v2</code>
+    </li>
+    <li>Run safe schema migrations: <code>flask db upgrade</code></li>
+    <li>Restart CampusFlow on port <code>5051</code> and refresh this page.</li>
+  </ol>
+</div>
+<a href="{{ url_for('common.health') }}" class="btn btn-outline w-full">Check /health Endpoint</a>
+{% endblock %}

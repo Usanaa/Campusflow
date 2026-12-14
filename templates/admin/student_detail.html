@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, empty_state %}
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}Student Profile: {{ student.register_number }}{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  {{ stat_card('Attendance %', summary.percentage ~ '%', summary.eligibility_status, 'danger' if summary.is_below_threshold else 'teal') }}
+  {{ stat_card('Present Periods', summary.present_periods, 'Out of ' ~ summary.total_conducted ~ ' conducted') }}
+  {{ stat_card('Absent Periods', summary.absent_periods, 'OD: ' ~ summary.od_periods ~ ' | Excused: ' ~ summary.excused_periods, 'purple') }}
+  {{ stat_card('Recovery Target', summary.shortage_classes_needed, 'Consecutive classes needed') }}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ student.user.full_name }} ({{ student.register_number }})</h2>
+    <div>
+      <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-primary btn-sm">Edit Student</a>
+      <a href="{{ url_for('admin.students') }}" class="btn btn-outline btn-sm">All Students</a>
+    </div>
+  </div>
+  <p>
+    <strong>Email:</strong> {{ student.user.email }} &bull;
+    <strong>Department:</strong> {{ student.department.name if student.department else 'N/A' }} &bull;
+    <strong>Course:</strong> {{ student.course.name if student.course else 'N/A' }} &bull;
+    <strong>Class:</strong> {{ student.class_group.name ~ '-' ~ student.class_group.section if student.class_group else 'Unassigned' }} &bull;
+    <strong>Semester:</strong> {{ student.semester.name if student.semester else 'N/A' }}
+  </p>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Subject-Wise Attendance</h2></div>
+  {% if not subjects %}
+    {{ empty_state('No subject attendance yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Subject</th><th>Present</th><th>Absent</th><th>Total</th><th>Percentage</th></tr></thead>
+        <tbody>
+          {% for s in subjects %}
+            <tr>
+              <td><strong>{{ s.subject.code }}</strong></td>
+              <td>{{ s.subject.name }}</td>
+              <td>{{ s.present_periods }}</td>
+              <td>{{ s.absent_periods }}</td>
+              <td>{{ s.total_conducted }}</td>
+              <td>{{ status_badge('Below Threshold' if s.is_below_threshold else 'Eligible') }} <strong>{{ s.percentage }}%</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Recent Attendance History</h2></div>
+  {% if not history %}
+    {{ empty_state('No attendance records found') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Subject</th><th>Status</th><th>Method</th><th>Correction</th></tr></thead>
+        <tbody>
+          {% for rec in history %}
+            <tr>
+              <td>{{ rec.session.session_date }}</td>
+              <td>P{{ rec.session.period_number }}</td>
+              <td>{{ rec.session.subject.code }} - {{ rec.session.subject.name }}</td>
+              <td>{{ status_badge(rec.status) }}</td>
+              <td>{{ rec.marked_via|upper }}</td>
+              <td><a href="{{ url_for('admin.correct_attendance', record_id=rec.id) }}" class="btn btn-outline btn-sm">Correct</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

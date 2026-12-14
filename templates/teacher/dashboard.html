@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, empty_state %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block page_title %}Faculty Dashboard{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Faculty Summary Metrics">
+  {{ stat_card('Assigned Classes', assigned_class_count, 'Active cohorts') }}
+  {{ stat_card('Assigned Subjects', assigned_subject_count, 'Subjects taught', 'purple') }}
+  {{ stat_card('Assigned Students', total_students, 'Across your classes', 'teal') }}
+  {{ stat_card("Today's Attendance", today_present ~ ' / ' ~ today_total, 'Present vs recorded today', 'purple') }}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Today's Timetable ({{ today_name }})</h2>
+      <a href="{{ url_for('teacher.start_attendance') }}" class="btn btn-primary btn-sm">Start QR Session</a>
+    </div>
+    {% if not today_timetable %}
+      {{ empty_state('No classes scheduled today', 'Check your full weekly timetable for upcoming sessions.') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Period</th><th>Time</th><th>Class</th><th>Subject</th><th>Room</th></tr></thead>
+          <tbody>
+            {% for t in today_timetable %}
+              <tr>
+                <td>P{{ t.period_number }}</td>
+                <td>{{ t.start_time }}-{{ t.end_time }}</td>
+                <td>{{ t.class_group.name ~ '-' ~ t.class_group.section if t.class_group else 'N/A' }}</td>
+                <td>{{ t.subject.code }} - {{ t.subject.name }}</td>
+                <td>{{ t.room_number }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Announcements</h2></div>
+    {% if not announcements %}
+      {{ empty_state('No active announcements') }}
+    {% else %}
+      {% for ann in announcements %}
+        <div class="feed-item">
+          <strong>{{ ann.title }}</strong>
+          <p class="feed-item-body">{{ ann.content }}</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Recent Attendance Sessions</h2>
+    <a href="{{ url_for('teacher.attendance_history') }}" class="btn btn-outline btn-sm">Full History</a>
+  </div>
+  {% if not recent_sessions %}
+    {{ empty_state('No attendance sessions started yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>State</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in recent_sessions %}
+            <tr>
+              <td>{{ s.session_date }}</td>
+              <td>P{{ s.period_number }}</td>
+              <td>{{ s.class_group.name ~ '-' ~ s.class_group.section if s.class_group else 'N/A' }}</td>
+              <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+              <td>{{ status_badge('Finalized' if s.is_finalized else 'Active') }}</td>
+              <td><a href="{{ url_for('teacher.attendance_session', session_id=s.id) }}" class="btn btn-primary btn-sm">Open Session</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state %}
+{% block title %}Academics{% endblock %}
+{% block page_title %}Academic Structure &amp; Assignments{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Department</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_department">
+      <div class="form-grid">
+        <div class="form-group"><label for="dept_code">Code *</label><input id="dept_code" type="text" name="code" required placeholder="CSE"></div>
+        <div class="form-group"><label for="dept_name">Name *</label><input id="dept_name" type="text" name="name" required placeholder="Computer Science"></div>
+      </div>
+      <div class="form-group"><label for="dept_desc">Description</label><input id="dept_desc" type="text" name="description"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Department</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Course</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_course">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="course_dept_id">Department *</label>
+          <select id="course_dept_id" name="department_id" required>
+            {% for d in departments %}<option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label for="course_code">Course Code *</label><input id="course_code" type="text" name="code" required placeholder="BTECH-CS"></div>
+        <div class="form-group"><label for="course_name">Course Name *</label><input id="course_name" type="text" name="name" required placeholder="B.Tech Computer Science"></div>
+        <div class="form-group"><label for="course_duration">Duration (Years)</label><input id="course_duration" type="number" name="duration_years" value="4" min="1" max="6"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Course</button>
+    </form>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Academic Year</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_academic_year">
+      <div class="form-grid">
+        <div class="form-group"><label for="ay_name">Name *</label><input id="ay_name" type="text" name="name" required placeholder="2026-2027"></div>
+        <div class="form-group"><label for="ay_start">Start Date *</label><input id="ay_start" type="date" name="start_date" required></div>
+        <div class="form-group"><label for="ay_end">End Date *</label><input id="ay_end" type="date" name="end_date" required></div>
+        <div class="form-group"><label for="ay_current">Current?</label><select id="ay_current" name="is_current"><option value="1">Yes</option><option value="0">No</option></select></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Academic Year</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Semester</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_semester">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="sem_ay_id">Academic Year *</label>
+          <select id="sem_ay_id" name="academic_year_id" required>
+            {% for ay in academic_years %}<option value="{{ ay.id }}">{{ ay.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label for="sem_name">Semester Name *</label><input id="sem_name" type="text" name="name" required placeholder="Semester 1"></div>
+        <div class="form-group"><label for="sem_number">Number *</label><input id="sem_number" type="number" name="number" required min="1" max="8" value="1"></div>
+        <div class="form-group"><label for="sem_start">Start Date *</label><input id="sem_start" type="date" name="start_date" required></div>
+        <div class="form-group"><label for="sem_end">End Date *</label><input id="sem_end" type="date" name="end_date" required></div>
+        <div class="form-group"><label for="sem_current">Current?</label><select id="sem_current" name="is_current"><option value="1">Yes</option><option value="0">No</option></select></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Semester</button>
+    </form>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Class / Section</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_class">
+      <div class="form-grid">
+        <div class="form-group"><label for="cls_name">Class Name *</label><input id="cls_name" type="text" name="name" required placeholder="CSE Year 1"></div>
+        <div class="form-group"><label for="cls_section">Section *</label><input id="cls_section" type="text" name="section" required value="A"></div>
+        <div class="form-group"><label for="cls_batch">Batch Year *</label><input id="cls_batch" type="number" name="batch_year" required value="2026"></div>
+        <div class="form-group">
+          <label for="cls_dept">Department *</label>
+          <select id="cls_dept" name="department_id" required>{% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="cls_course">Course *</label>
+          <select id="cls_course" name="course_id" required>{% for c in courses %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="cls_sem">Semester</label>
+          <select id="cls_sem" name="semester_id"><option value="">Optional</option>{% for s in semesters %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Class</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add Subject</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="add_subject">
+      <div class="form-grid">
+        <div class="form-group"><label for="subj_code">Code *</label><input id="subj_code" type="text" name="code" required placeholder="CS101"></div>
+        <div class="form-group"><label for="subj_name">Name *</label><input id="subj_name" type="text" name="name" required placeholder="Data Structures"></div>
+        <div class="form-group"><label for="subj_credits">Credits</label><input id="subj_credits" type="number" name="credits" value="3" min="1" max="10"></div>
+        <div class="form-group">
+          <label for="subj_dept">Department *</label>
+          <select id="subj_dept" name="department_id" required>{% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="subj_course">Course *</label>
+          <select id="subj_course" name="course_id" required>{% for c in courses %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="subj_sem">Semester</label>
+          <select id="subj_sem" name="semester_id"><option value="">Optional</option>{% for s in semesters %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Subject</button>
+    </form>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Assign Teacher to Subject &amp; Class</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="assign_teacher">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="assign_teacher_id">Teacher *</label>
+          <select id="assign_teacher_id" name="teacher_id" required>{% for t in teachers %}<option value="{{ t.id }}">{{ t.employee_id }} - {{ t.user.full_name }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="assign_subject_id">Subject *</label>
+          <select id="assign_subject_id" name="subject_id" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} - {{ s.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="assign_class_id">Class *</label>
+          <select id="assign_class_id" name="class_id" required>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}-{{ c.section }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="assign_sem_id">Semester</label>
+          <select id="assign_sem_id" name="semester_id"><option value="">Optional</option>{% for s in semesters %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-teal btn-sm">Assign Teacher</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Enroll Student into Class</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="enroll_student">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="enr_student_id">Student *</label>
+          <select id="enr_student_id" name="student_id" required>{% for stu in students %}<option value="{{ stu.id }}">{{ stu.register_number }} - {{ stu.user.full_name }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="enr_class_id">Class *</label>
+          <select id="enr_class_id" name="class_id" required>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}-{{ c.section }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="enr_ay_id">Academic Year</label>
+          <select id="enr_ay_id" name="academic_year_id"><option value="">Optional</option>{% for ay in academic_years %}<option value="{{ ay.id }}">{{ ay.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label for="enr_sem_id">Semester</label>
+          <select id="enr_sem_id" name="semester_id"><option value="">Optional</option>{% for s in semesters %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-teal btn-sm">Enroll Student</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Active Teacher-Subject-Class Assignments ({{ assignments|length }})</h2></div>
+  {% if not assignments %}
+    {{ empty_state('No teacher assignments yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Teacher</th><th>Subject</th><th>Class</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for a in assignments %}
+            <tr>
+              <td>{{ a.teacher.employee_id }} - {{ a.teacher.user.full_name }}</td>
+              <td>{{ a.subject.code }} - {{ a.subject.name }}</td>
+              <td>{{ a.class_group.name ~ '-' ~ a.class_group.section if a.class_group else 'N/A' }}</td>
+              <td>
+                <form method="post" class="inline-form">
+                  {{ csrf_input() }}
+                  <input type="hidden" name="action" value="delete_assignment">
+                  <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

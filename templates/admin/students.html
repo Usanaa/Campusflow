@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import attendance_bar, csrf_input, empty_state, status_badge %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">All Students ({{ students|length }})</h2>
+    <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary">+ Add Student</a>
+  </div>
+
+  <form method="get" action="{{ url_for('admin.students') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search Name / Email / Register No</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Search...">
+    </div>
+    <div class="form-group">
+      <label for="department_id">Department</label>
+      <select id="department_id" name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {{ 'selected' if filters.department_id == d.id }}>{{ d.code }} - {{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="class_id">Class</label>
+      <select id="class_id" name="class_id">
+        <option value="">All Classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {{ 'selected' if filters.class_id == c.id }}>{{ c.name }}-{{ c.section }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="action-group">
+      <button type="submit" class="btn btn-teal">Filter</button>
+      <a href="{{ url_for('admin.students') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  {% if not students %}
+    {{ empty_state('No matching students found', 'Add students or adjust your search filters.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Register No</th>
+            <th>Full Name</th>
+            <th>Department</th>
+            <th>Class</th>
+            <th>Attendance %</th>
+            <th>Status</th>
+            <th>Account</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stu in students %}
+            {% set sum = summaries[stu.id] %}
+            <tr>
+              <td><strong>{{ stu.register_number }}</strong></td>
+              <td>{{ stu.user.full_name }}<br><small class="meta-text">{{ stu.user.email }}</small></td>
+              <td>{{ stu.department.code if stu.department else 'N/A' }}</td>
+              <td>{{ stu.class_group.name ~ '-' ~ stu.class_group.section if stu.class_group else 'Unassigned' }}</td>
+              <td class="col-progress">
+                <strong>{{ sum.percentage }}%</strong> ({{ sum.present_periods }}/{{ sum.total_conducted }})
+                {{ attendance_bar(sum.percentage, sum.threshold) }}
+              </td>
+              <td>{{ status_badge(sum.eligibility_status) }}</td>
+              <td>{{ status_badge('Active' if stu.user.is_active else 'Inactive') }}</td>
+              <td>
+                <div class="action-group">
+                  <a href="{{ url_for('admin.student_detail', student_id=stu.id) }}" class="btn btn-outline btn-sm">Profile</a>
+                  <a href="{{ url_for('admin.edit_student', student_id=stu.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                  <form method="post" action="{{ url_for('admin.toggle_student_access', student_id=stu.id) }}" class="inline-form">
+                    {{ csrf_input() }}
+                    <button type="submit" class="btn btn-sm {{ 'btn-danger' if stu.user.is_active else 'btn-teal' }}">
+                      {{ 'Deactivate' if stu.user.is_active else 'Activate' }}
+                    </button>
+                  </form>
+                  <a href="{{ url_for('admin.delete_student', student_id=stu.id) }}" class="btn btn-danger btn-sm">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

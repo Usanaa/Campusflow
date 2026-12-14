@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}Confirm Delete Student{% endblock %}
+{% block page_title %}Confirm Student Removal{% endblock %}
+{% block content %}
+<div class="panel panel-sm">
+  <div class="panel-header"><h2 class="panel-title">Delete Student Record?</h2></div>
+  <div class="alert alert-danger">
+    You are about to permanently delete <strong>{{ student.user.full_name }}</strong> (Register No: <strong>{{ student.register_number }}</strong>) and their associated PostgreSQL attendance/request records. This action cannot be undone.
+  </div>
+  <form method="post">
+    {{ csrf_input() }}
+    <button type="submit" class="btn btn-danger">Confirm Permanent Delete</button>
+    <a href="{{ url_for('admin.students') }}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}

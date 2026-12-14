@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state %}
+{% block title %}QR Attendance{% endblock %}
+{% block page_title %}Submit Smart QR Attendance{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Upload QR Image or Submit Token</h2></div>
+    <p class="meta-text">
+      Upload the QR code image shared by your teacher (decoded server-side in Python) <strong>or</strong> paste the decoded QR token string below.
+      Attendance is verified against your login identity, class enrollment, expiry window, and duplicate guard.
+    </p>
+    <form method="post" enctype="multipart/form-data">
+      {{ csrf_input() }}
+      <div class="form-group">
+        <label for="qr_image">Option 1: Upload QR Code Image (PNG / JPG / WEBP)</label>
+        <input type="file" id="qr_image" name="qr_image" accept=".png,.jpg,.jpeg,.webp">
+      </div>
+      <div class="form-group">
+        <label for="qr_token">Option 2: Enter Scanned QR Token</label>
+        <input type="text" id="qr_token" name="qr_token" placeholder="e.g. CFQR2...">
+      </div>
+      <button type="submit" class="btn btn-primary">Verify &amp; Mark Attendance</button>
+    </form>
+
+    {% if result_info %}
+      <div class="alert {{ 'alert-success' if result_info.ok else 'alert-danger' }} mt-md" role="{{ 'status' if result_info.ok else 'alert' }}">
+        {{ result_info.message }}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Active Sessions for Your Class</h2></div>
+    {% if not active_sessions %}
+      {{ empty_state('No active QR sessions', 'Your class currently has no open QR attendance sessions.') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Subject</th><th>Date</th><th>Period</th><th>Expires (UTC)</th></tr></thead>
+          <tbody>
+            {% for s in active_sessions %}
+              <tr>
+                <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+                <td>{{ s.session_date }}</td>
+                <td>P{{ s.period_number }}</td>
+                <td>{{ s.expires_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

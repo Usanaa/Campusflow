@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Leave &amp; OD Requests{% endblock %}
+{% block page_title %}Leave &amp; On-Duty Approvals{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Leave Requests ({{ leaves|length }})</h2></div>
+  {% if not leaves %}
+    {{ empty_state('No leave requests submitted yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Dates</th><th>Type &amp; Reason</th><th>Document</th><th>Status</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for l in leaves %}
+            <tr>
+              <td><strong>{{ l.student.register_number }}</strong><br>{{ l.student.user.full_name }}</td>
+              <td>{{ l.start_date }} to {{ l.end_date }}</td>
+              <td><strong>{{ l.leave_type }}</strong><br>{{ l.reason }}</td>
+              <td>
+                {% if l.document_path %}
+                  <a href="{{ url_for('common.serve_uploaded_document', relpath=l.document_path) }}" class="btn btn-outline btn-sm">View File</a>
+                {% else %}-{% endif %}
+              </td>
+              <td>{{ status_badge(l.status) }}<br><small class="meta-text">{{ l.review_remarks or '' }}</small></td>
+              <td>
+                <form method="post" class="stack-form">
+                  {{ csrf_input() }}
+                  <input type="hidden" name="kind" value="leave">
+                  <input type="hidden" name="request_id" value="{{ l.id }}">
+                  <label for="leave_remarks_{{ l.id }}" class="sr-only">Review remarks</label>
+                  <input id="leave_remarks_{{ l.id }}" type="text" name="remarks" placeholder="Approval/rejection remarks">
+                  <div class="action-group">
+                    <button type="submit" name="decision" value="approved" class="btn btn-teal btn-sm">Approve</button>
+                    <button type="submit" name="decision" value="rejected" class="btn btn-danger btn-sm">Reject</button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">On-Duty (OD) Requests ({{ ods|length }})</h2></div>
+  {% if not ods %}
+    {{ empty_state('No on-duty requests submitted yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Dates</th><th>Event &amp; Reason</th><th>Document</th><th>Status</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for o in ods %}
+            <tr>
+              <td><strong>{{ o.student.register_number }}</strong><br>{{ o.student.user.full_name }}</td>
+              <td>{{ o.start_date }} to {{ o.end_date }}</td>
+              <td><strong>{{ o.event_name }}</strong> ({{ o.organizer or 'Institution' }})<br>{{ o.reason }}</td>
+              <td>
+                {% if o.document_path %}
+                  <a href="{{ url_for('common.serve_uploaded_document', relpath=o.document_path) }}" class="btn btn-outline btn-sm">View File</a>
+                {% else %}-{% endif %}
+              </td>
+              <td>{{ status_badge(o.status) }}<br><small class="meta-text">{{ o.review_remarks or '' }}</small></td>
+              <td>
+                <form method="post" class="stack-form">
+                  {{ csrf_input() }}
+                  <input type="hidden" name="kind" value="od">
+                  <input type="hidden" name="request_id" value="{{ o.id }}">
+                  <label for="od_remarks_{{ o.id }}" class="sr-only">Review remarks</label>
+                  <input id="od_remarks_{{ o.id }}" type="text" name="remarks" placeholder="Remarks">
+                  <div class="action-group">
+                    <button type="submit" name="decision" value="approved" class="btn btn-teal btn-sm">Approve</button>
+                    <button type="submit" name="decision" value="rejected" class="btn btn-danger btn-sm">Reject</button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import empty_state %}
+{% block title %}Assigned Classes{% endblock %}
+{% block page_title %}My Assigned Classes &amp; Subjects{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Active Teaching Assignments ({{ assignments|length }})</h2>
+    <a href="{{ url_for('teacher.start_attendance') }}" class="btn btn-primary">Start Attendance Session</a>
+  </div>
+  {% if not assignments %}
+    {{ empty_state('No classes or subjects assigned yet', 'Contact the CampusFlow Administrator to assign your classes and subjects.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Subject Code</th><th>Subject Name</th><th>Class &amp; Section</th><th>Department</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for a in assignments %}
+            <tr>
+              <td><strong>{{ a.subject.code }}</strong></td>
+              <td>{{ a.subject.name }}</td>
+              <td>{{ a.class_group.name }}-{{ a.class_group.section }}</td>
+              <td>{{ a.class_group.department.code }}</td>
+              <td>
+                <a href="{{ url_for('teacher.students', class_id=a.class_id) }}" class="btn btn-outline btn-sm">View Students</a>
+                <a href="{{ url_for('teacher.start_attendance') }}" class="btn btn-teal btn-sm">Start QR</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

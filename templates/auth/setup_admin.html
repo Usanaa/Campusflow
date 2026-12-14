@@ -1,0 +1,32 @@
+{% extends 'auth/_auth_layout.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}Initialize Administrator{% endblock %}
+{% block card_size %}auth-card-md{% endblock %}
+{% block heading %}Initial Administrator Setup{% endblock %}
+{% block subheading %}Configure the single institutional administrator account for CampusFlow. Once created, additional administrator accounts are permanently blocked.{% endblock %}
+{% block body %}
+<form method="post" action="{{ url_for('auth.setup_admin') }}">
+  {{ csrf_input() }}
+  <div class="form-group">
+    <label for="full_name">Administrator Full Name</label>
+    <input type="text" id="full_name" name="full_name" required placeholder="e.g. Dr. Principal / System Admin">
+  </div>
+  <div class="form-group">
+    <label for="username">Admin Username</label>
+    <input type="text" id="username" name="username" required placeholder="e.g. admin">
+  </div>
+  <div class="form-group">
+    <label for="email">Institutional Email</label>
+    <input type="email" id="email" name="email" required placeholder="admin@institution.edu">
+  </div>
+  <div class="form-group">
+    <label for="password">Password (minimum 8 characters)</label>
+    <input type="password" id="password" name="password" required minlength="8">
+  </div>
+  <div class="form-group">
+    <label for="confirm_password">Confirm Password</label>
+    <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+  </div>
+  <button type="submit" class="btn btn-primary w-full">Create Single Administrator</button>
+</form>
+{% endblock %}

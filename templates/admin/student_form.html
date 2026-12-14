@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}{{ 'Edit Student' if student else 'Add Student' }}{% endblock %}
+{% block page_title %}{{ 'Edit Student: ' ~ student.register_number if student else 'Register New Student' }}{% endblock %}
+{% block content %}
+<div class="panel panel-lg">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ 'Update Student Record' if student else 'Create Student Account & Profile' }}</h2>
+    <a href="{{ url_for('admin.students') }}" class="btn btn-outline btn-sm">Back to Students</a>
+  </div>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full_name">Full Name *</label>
+        <input type="text" id="full_name" name="full_name" required value="{{ student.user.full_name if student else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="register_number">Register Number *</label>
+        <input type="text" id="register_number" name="register_number" required value="{{ student.register_number if student else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="email">Institutional Email *</label>
+        <input type="email" id="email" name="email" required value="{{ student.user.email if student else '' }}">
+      </div>
+      {% if not student %}
+      <div class="form-group">
+        <label for="username">Login Username *</label>
+        <input type="text" id="username" name="username" required placeholder="e.g. 26cs001">
+      </div>
+      <div class="form-group">
+        <label for="password">Initial Password (min 6 chars) *</label>
+        <input type="password" id="password" name="password" required minlength="6">
+      </div>
+      {% else %}
+      <div class="form-group">
+        <label for="new_password">Reset Password (optional)</label>
+        <input type="password" id="new_password" name="new_password" minlength="6" placeholder="Leave blank to keep current">
+      </div>
+      <div class="form-group">
+        <label for="is_active">Account Access</label>
+        <select id="is_active" name="is_active">
+          <option value="1" {{ 'selected' if student.user.is_active }}>Active</option>
+          <option value="0" {{ 'selected' if not student.user.is_active }}>Deactivated</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="department_id">Department *</label>
+        <select id="department_id" name="department_id" required>
+          <option value="">Select Department</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {{ 'selected' if student and student.department_id == d.id }}>{{ d.code }} - {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="course_id">Course</label>
+        <select id="course_id" name="course_id">
+          <option value="">Optional / Select Course</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}" {{ 'selected' if student and student.course_id == c.id }}>{{ c.code }} - {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="class_id">Assigned Class</label>
+        <select id="class_id" name="class_id">
+          <option value="">Unassigned</option>
+          {% for cls in classes %}
+            <option value="{{ cls.id }}" {{ 'selected' if student and student.class_id == cls.id }}>{{ cls.name }}-{{ cls.section }} ({{ cls.batch_year }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="semester_id">Semester</label>
+        <select id="semester_id" name="semester_id">
+          <option value="">Select Semester</option>
+          {% for sem in semesters %}
+            <option value="{{ sem.id }}" {{ 'selected' if student and student.semester_id == sem.id }}>{{ sem.name }} ({{ sem.academic_year.name }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="{{ student.phone if student else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="guardian_name">Guardian Name</label>
+        <input type="text" id="guardian_name" name="guardian_name" value="{{ student.guardian_name if student else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="guardian_phone">Guardian Phone</label>
+        <input type="text" id="guardian_phone" name="guardian_phone" value="{{ student.guardian_phone if student else '' }}">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Save Changes' if student else 'Create Student' }}</button>
+  </form>
+</div>
+{% endblock %}

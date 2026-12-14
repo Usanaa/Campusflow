@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state %}
+{% block title %}Timetable{% endblock %}
+{% block page_title %}Timetable Management{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ 'Edit Timetable Slot' if edit_entry else 'Create Conflict-Free Timetable Slot' }}</h2>
+    {% if edit_entry %}<a href="{{ url_for('admin.timetable') }}" class="btn btn-outline btn-sm">Cancel Edit</a>{% endif %}
+  </div>
+  <form method="post">
+    {{ csrf_input() }}
+    <input type="hidden" name="action" value="save">
+    {% if edit_entry %}<input type="hidden" name="entry_id" value="{{ edit_entry.id }}">{% endif %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="tt_class_id">Class *</label>
+        <select id="tt_class_id" name="class_id" required>
+          {% for c in classes %}
+            <option value="{{ c.id }}" {{ 'selected' if edit_entry and edit_entry.class_id == c.id }}>{{ c.name }}-{{ c.section }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tt_subject_id">Subject *</label>
+        <select id="tt_subject_id" name="subject_id" required>
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {{ 'selected' if edit_entry and edit_entry.subject_id == s.id }}>{{ s.code }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tt_teacher_id">Teacher *</label>
+        <select id="tt_teacher_id" name="teacher_id" required>
+          {% for t in teachers %}
+            <option value="{{ t.id }}" {{ 'selected' if edit_entry and edit_entry.teacher_id == t.id }}>{{ t.employee_id }} - {{ t.user.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tt_day">Day of Week *</label>
+        <select id="tt_day" name="day_of_week" required>
+          {% for idx in range(day_names|length) %}
+            <option value="{{ idx }}" {{ 'selected' if edit_entry and edit_entry.day_of_week == idx }}>{{ day_names[idx] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tt_period">Period Number *</label>
+        <input id="tt_period" type="number" name="period_number" min="1" max="12" required value="{{ edit_entry.period_number if edit_entry else 1 }}">
+      </div>
+      <div class="form-group">
+        <label for="tt_start">Start Time *</label>
+        <input id="tt_start" type="text" name="start_time" required value="{{ edit_entry.start_time if edit_entry else '09:00' }}" placeholder="09:00">
+      </div>
+      <div class="form-group">
+        <label for="tt_end">End Time *</label>
+        <input id="tt_end" type="text" name="end_time" required value="{{ edit_entry.end_time if edit_entry else '09:50' }}" placeholder="09:50">
+      </div>
+      <div class="form-group">
+        <label for="tt_room">Classroom *</label>
+        <input id="tt_room" type="text" name="room_number" required value="{{ edit_entry.room_number if edit_entry else 'Room 101' }}">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Update Timetable Slot' if edit_entry else 'Add Timetable Slot' }}</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Institutional Timetable ({{ entries|length }})</h2>
+    <form method="get" class="action-group">
+      <label for="filter_class_id" class="sr-only">Filter by Class</label>
+      <select id="filter_class_id" name="class_id">
+        <option value="">All Classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {{ 'selected' if class_filter == c.id }}>{{ c.name }}-{{ c.section }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    </form>
+  </div>
+  {% if not entries %}
+    {{ empty_state('No timetable entries yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Room</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td><strong>{{ day_names[e.day_of_week] }}</strong></td>
+              <td>P{{ e.period_number }}</td>
+              <td>{{ e.start_time }} - {{ e.end_time }}</td>
+              <td>{{ e.class_group.name ~ '-' ~ e.class_group.section if e.class_group else 'N/A' }}</td>
+              <td>{{ e.subject.code }} - {{ e.subject.name }}</td>
+              <td>{{ e.teacher.user.full_name if e.teacher else 'N/A' }}</td>
+              <td>{{ e.room_number }}</td>
+              <td>
+                <div class="action-group">
+                  <a href="{{ url_for('admin.timetable', edit_id=e.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                  <form method="post" class="inline-form">
+                    {{ csrf_input() }}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="entry_id" value="{{ e.id }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

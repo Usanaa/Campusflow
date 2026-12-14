@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Institutional Announcements{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Publish Announcement</h2></div>
+    <form method="post">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="create">
+      <div class="form-group"><label for="ann_title">Title *</label><input id="ann_title" type="text" name="title" required></div>
+      <div class="form-group">
+        <label for="ann_target">Audience</label>
+        <select id="ann_target" name="target_role">
+          <option value="all">All Teachers &amp; Students</option>
+          <option value="teacher">Teachers Only</option>
+          <option value="student">Students Only</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="ann_content">Message *</label><textarea id="ann_content" name="content" rows="4" required></textarea></div>
+      <button type="submit" class="btn btn-primary">Publish &amp; Notify Users</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Published Announcements</h2></div>
+    {% if not announcements %}
+      {{ empty_state('No announcements published yet') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Title</th><th>Target</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for a in announcements %}
+              <tr>
+                <td><strong>{{ a.title }}</strong><br><small class="meta-text">{{ a.content }}</small></td>
+                <td>{{ a.target_role|title }}</td>
+                <td>{{ status_badge('Active' if a.is_active else 'Inactive') }}</td>
+                <td>
+                  <form method="post" class="inline-form">
+                    {{ csrf_input() }}
+                    <input type="hidden" name="action" value="toggle">
+                    <input type="hidden" name="announcement_id" value="{{ a.id }}">
+                    <button type="submit" class="btn btn-outline btn-sm">{{ 'Archive' if a.is_active else 'Activate' }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

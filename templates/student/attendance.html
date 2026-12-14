@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, attendance_bar, empty_state %}
+{% block title %}My Attendance{% endblock %}
+{% block page_title %}Attendance History &amp; Breakdown{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Attendance Totals">
+  {{ stat_card('Overall %', summary.percentage ~ '%', summary.eligibility_status, 'danger' if summary.is_below_threshold else 'teal') }}
+  {{ stat_card('Present Periods', summary.present_periods, 'Out of ' ~ summary.total_conducted) }}
+  {{ stat_card('Absent Periods', summary.absent_periods, 'OD: ' ~ summary.od_periods ~ ' | Excused: ' ~ summary.excused_periods, 'purple') }}
+  {{ stat_card('Required Threshold', summary.threshold ~ '%', 'Shortage recovery: ' ~ summary.shortage_classes_needed ~ ' classes') }}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Active QR Attendance Sessions for Your Class</h2>
+    <a href="{{ url_for('student.qr_submit') }}" class="btn btn-primary btn-sm">Open QR Submission</a>
+  </div>
+  {% if not active_sessions %}
+    {{ empty_state('No active QR sessions right now', 'When your teacher opens a QR attendance session for your class, it will show here.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Subject</th><th>Period</th><th>Teacher</th><th>Expires (UTC)</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in active_sessions %}
+            <tr>
+              <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+              <td>P{{ s.period_number }}</td>
+              <td>{{ s.teacher.user.full_name }}</td>
+              <td>{{ s.expires_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td><a href="{{ url_for('student.qr_submit') }}" class="btn btn-teal btn-sm">Submit QR</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Subject-Wise Attendance</h2></div>
+    {% if not subjects %}
+      {{ empty_state('No subject attendance recorded') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Subject</th><th>Present</th><th>Absent</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>
+            {% for s in subjects %}
+              <tr>
+                <td><strong>{{ s.subject.code }}</strong> - {{ s.subject.name }}</td>
+                <td>{{ s.present_periods }}</td>
+                <td>{{ s.absent_periods }}</td>
+                <td>{{ s.total_conducted }}</td>
+                <td class="col-progress"><strong>{{ s.percentage }}%</strong>{{ attendance_bar(s.percentage, summary.threshold) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Monthly Attendance Summary</h2></div>
+    {% if not monthly_rows %}
+      {{ empty_state('No monthly data yet') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Month</th><th>Present</th><th>Absent</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>
+            {% for m in monthly_rows %}
+              <tr>
+                <td><strong>{{ m.month }}</strong></td>
+                <td>{{ m.present }}</td>
+                <td>{{ m.absent }}</td>
+                <td>{{ m.total }}</td>
+                <td><strong>{{ m.percentage }}%</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Daily Period-by-Period History</h2></div>
+  {% if not records %}
+    {{ empty_state('No attendance records yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Subject</th><th>Status</th><th>Method</th><th>Remarks</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td>{{ r.session.session_date }}</td>
+              <td>P{{ r.session.period_number }}</td>
+              <td>{{ r.session.subject.code }} - {{ r.session.subject.name }}</td>
+              <td>{{ status_badge(r.status) }}</td>
+              <td>{{ r.marked_via|upper }}</td>
+              <td>{{ r.correction_reason or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, empty_state %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Institution Key Metrics">
+  {{ stat_card('Total Students', stats.total_students, 'Enrolled learners') }}
+  {{ stat_card('Total Teachers', stats.total_teachers, 'Faculty accounts', 'purple') }}
+  {{ stat_card('Departments / Courses', stats.total_departments ~ ' / ' ~ stats.total_courses, 'Academic structure', 'teal') }}
+  {{ stat_card('Classes / Subjects', stats.total_classes ~ ' / ' ~ stats.total_subjects, 'Active cohorts') }}
+  {{ stat_card('Attendance Sessions', stats.total_sessions, 'Overall: ' ~ stats.overall_pct ~ '%', 'teal') }}
+  {{ stat_card("Today's Attendance", stats.today_pct ~ '%', stats.today_present ~ ' present / ' ~ stats.today_absent ~ ' absent', 'purple') }}
+  {{ stat_card('Below Threshold', stats.below_threshold_count, 'Students under threshold', 'danger') }}
+  {{ stat_card('Pending Requests', stats.pending_requests, 'Leave + On-Duty') }}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Students Below Attendance Threshold</h2>
+      <a href="{{ url_for('admin.reports', report_type='low_attendance') }}" class="btn btn-outline btn-sm">Full Report</a>
+    </div>
+    {% if not low_students %}
+      {{ empty_state('No low-attendance alerts', 'All students with recorded sessions meet the configured threshold.') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Register No</th><th>Student</th><th>Attendance</th><th>Needed</th></tr>
+          </thead>
+          <tbody>
+            {% for item in low_students %}
+              <tr>
+                <td><a href="{{ url_for('admin.student_detail', student_id=item.student.id) }}">{{ item.student.register_number }}</a></td>
+                <td>{{ item.student.user.full_name }}</td>
+                <td><span class="badge badge-danger">{{ item.summary.percentage }}%</span></td>
+                <td>{{ item.summary.shortage_classes_needed }} classes</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Active Announcements</h2>
+      <a href="{{ url_for('admin.announcements') }}" class="btn btn-primary btn-sm">Manage</a>
+    </div>
+    {% if not announcements %}
+      {{ empty_state('No active announcements', 'Publish announcements for teachers and students.') }}
+    {% else %}
+      {% for ann in announcements %}
+        <div class="feed-item">
+          <div class="feed-item-head">
+            <strong>{{ ann.title }}</strong>
+            <span class="badge badge-purple">{{ ann.target_role|title }}</span>
+          </div>
+          <p class="feed-item-body">{{ ann.content }}</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Recent Attendance Sessions</h2>
+    <a href="{{ url_for('admin.attendance') }}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% if not recent_sessions %}
+    {{ empty_state('No attendance sessions conducted yet', 'Sessions started by teachers will appear here in real time.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for s in recent_sessions %}
+            <tr>
+              <td>{{ s.session_date }}</td>
+              <td>P{{ s.period_number }}</td>
+              <td>{{ s.class_group.name }}-{{ s.class_group.section }}</td>
+              <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+              <td>{{ s.teacher.user.full_name }}</td>
+              <td>{{ status_badge('Finalized' if s.is_finalized else 'Active') }}</td>
+              <td><a href="{{ url_for('admin.attendance_session_detail', session_id=s.id) }}" class="btn btn-outline btn-sm">Inspect</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

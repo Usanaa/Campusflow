@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, empty_state %}
+{% block title %}Class Analytics{% endblock %}
+{% block page_title %}Assigned Class Analytics &amp; AI Risk{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  {{ stat_card('Total Records', bundle.total_records, 'In your assigned classes') }}
+  {{ stat_card('Present', bundle.present_count, 'Counted present', 'teal') }}
+  {{ stat_card('Absent', bundle.absent_count, 'Absences', 'danger') }}
+  {{ stat_card('Average Rate', bundle.overall_percentage ~ '%', 'Threshold: ' ~ bundle.threshold ~ '%', 'purple') }}
+</div>
+
+{% if bundle.charts.present_absent or bundle.charts.subject_bar %}
+<div class="grid-2">
+  {% if bundle.charts.present_absent %}
+  <section class="panel text-center">
+    <div class="panel-header"><h2 class="panel-title">Present vs Absent</h2></div>
+    <img class="chart-img" src="{{ url_for('common.serve_chart_image', filename=bundle.charts.present_absent) }}" alt="Present vs Absent">
+  </section>
+  {% endif %}
+  {% if bundle.charts.subject_bar %}
+  <section class="panel text-center">
+    <div class="panel-header"><h2 class="panel-title">Subject-Wise Attendance</h2></div>
+    <img class="chart-img" src="{{ url_for('common.serve_chart_image', filename=bundle.charts.subject_bar) }}" alt="Subject Chart">
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Student Risk Analysis (Actual vs Predicted)</h2></div>
+  {% if not bundle.risk_predictions %}
+    {{ empty_state('No students in assigned classes yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Register No</th><th>Student</th><th>Actual %</th><th>Predicted %</th><th>Trend</th><th>Risk</th><th>Guidance</th></tr></thead>
+        <tbody>
+          {% for r in bundle.risk_predictions %}
+            <tr>
+              <td>{{ r.student.register_number }}</td>
+              <td>{{ r.student.user.full_name }}</td>
+              <td>{{ r.actual.percentage }}%</td>
+              <td>{{ r.predicted_percentage ~ '%' if r.predicted_percentage is not none else 'Insufficient Data' }}</td>
+              <td>{{ status_badge(r.trend_direction) }}</td>
+              <td>{{ status_badge(r.risk_level) }}</td>
+              <td>{{ r.suggestions[0] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

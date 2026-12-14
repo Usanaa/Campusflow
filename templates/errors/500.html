@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Server Error{% endblock %}
+{% block page_title %}500 - Internal Server Error{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Unexpected Application Error</h2></div>
+  <p>An unexpected error occurred while processing your request. The database transaction was rolled back safely.</p>
+  <a href="{{ url_for('common.index') }}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+{% endblock %}

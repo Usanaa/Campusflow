@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications Center{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">In-App Notifications</h2>
+    {% if notifications %}
+      <form method="post" action="{{ url_for('common.mark_all_notifications_read') }}">
+        {{ csrf_input() }}
+        <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if not notifications %}
+    {{ empty_state('No notifications yet', 'Attendance confirmations, low-attendance warnings, and leave/OD updates appear here.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Title</th>
+            <th>Message</th>
+            <th>Time (UTC)</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in notifications %}
+            <tr>
+              <td>{{ status_badge(n.category) }}</td>
+              <td><strong>{{ n.title }}</strong></td>
+              <td>{{ n.message }}</td>
+              <td>{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ 'Read' if n.is_read else 'Unread' }}</td>
+              <td>
+                <div class="action-group">
+                  {% if not n.is_read %}
+                    <form method="post" action="{{ url_for('common.mark_notification_read', notif_id=n.id) }}" class="inline-form">
+                      {{ csrf_input() }}
+                      <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+                    </form>
+                  {% endif %}
+                  {% if n.link_url %}
+                    <a href="{{ n.link_url }}" class="btn btn-primary btn-sm">Open</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

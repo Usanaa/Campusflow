@@ -1,0 +1,37 @@
+{% macro csrf_input() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro stat_card(label, value, subtitle='', variant='') -%}
+<article class="stat-card {{ variant }}">
+  <div class="stat-label">{{ label }}</div>
+  <div class="stat-value">{{ value }}</div>
+  {% if subtitle %}<div class="stat-sub">{{ subtitle }}</div>{% endif %}
+</article>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% set s = (status or '')|lower %}
+{% if s in ['present', 'approved', 'eligible', 'safe', 'active', 'satisfactory'] %}
+  <span class="badge badge-success">{{ status|title }}</span>
+{% elif s in ['absent', 'rejected', 'below threshold', 'critical', 'high risk', 'inactive'] %}
+  <span class="badge badge-danger">{{ status|title }}</span>
+{% elif s in ['pending', 'late', 'moderate watch', 'declining'] %}
+  <span class="badge badge-warning">{{ status|title }}</span>
+{% elif s in ['od', 'excused', 'improving'] %}
+  <span class="badge badge-purple">{{ status|upper if s == 'od' else status|title }}</span>
+{% else %}
+  <span class="badge badge-info">{{ status|title }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro attendance_bar(pct, threshold=75) -%}
+<progress class="attendance-progress {{ 'low' if pct < threshold else '' }}" value="{{ [pct, 100]|min }}" max="100" aria-label="Attendance {{ pct }}%">{{ pct }}%</progress>
+{%- endmacro %}
+
+{% macro empty_state(title, description='') -%}
+<div class="empty-state">
+  <strong>{{ title }}</strong>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state %}
+{% block title %}Start QR Attendance{% endblock %}
+{% block page_title %}Start Smart QR Attendance Session{% endblock %}
+{% block content %}
+<div class="panel panel-md">
+  <div class="panel-header"><h2 class="panel-title">Configure New Attendance Session</h2></div>
+  {% if not assignments %}
+    {{ empty_state('No assigned subjects or classes', 'Ask the administrator to assign your classes and subjects before starting a session.') }}
+  {% else %}
+    <form method="post">
+      {{ csrf_input() }}
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="class_id">Assigned Class *</label>
+          <select id="class_id" name="class_id" required>
+            {% for c in assigned_classes %}
+              <option value="{{ c.id }}">{{ c.name }}-{{ c.section }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="subject_id">Assigned Subject *</label>
+          <select id="subject_id" name="subject_id" required>
+            {% for s in assigned_subjects %}
+              <option value="{{ s.id }}">{{ s.code }} - {{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="session_date">Session Date *</label>
+          <input type="date" id="session_date" name="session_date" required value="{{ today_str }}">
+        </div>
+        <div class="form-group">
+          <label for="period_number">Period Number *</label>
+          <input type="number" id="period_number" name="period_number" min="1" max="12" required value="1">
+        </div>
+        <div class="form-group">
+          <label for="expiry_minutes">QR Expiry Window (Minutes) *</label>
+          <input type="number" id="expiry_minutes" name="expiry_minutes" min="1" max="180" required value="{{ default_expiry }}">
+        </div>
+        <div class="form-group">
+          <label for="topic">Lesson / Topic Covered</label>
+          <input type="text" id="topic" name="topic" placeholder="e.g. Trees & Graph Traversal">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Start Session &amp; Generate QR Code</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

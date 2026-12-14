@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge %}
+{% block title %}AI Risk Insights{% endblock %}
+{% block page_title %}AI Attendance Projection &amp; Risk Analysis{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="AI Risk Metrics">
+  {{ stat_card('Actual Attendance (Recorded)', insight.actual.percentage ~ '%', insight.actual.present_periods ~ '/' ~ insight.actual.total_conducted ~ ' periods', 'teal') }}
+  {{ stat_card('Predicted (Next ' ~ insight.get('projection_horizon', 10) ~ ')', (insight.predicted_percentage ~ '%') if insight.predicted_percentage is not none else 'N/A', 'Estimated projection', 'purple') }}
+  {{ stat_card('Recent Trend', insight.trend_direction, 'Recent rate: ' ~ (insight.recent_rate ~ '%' if insight.recent_rate is not none else 'N/A')) }}
+  {{ stat_card('AI Risk Level', insight.risk_level, 'Safe buffer: ' ~ insight.safe_buffer_classes ~ ' classes', 'danger' if insight.risk_level in ['Critical', 'High Risk'] else '') }}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Personalized Recommendations</h2>
+    {{ status_badge(insight.risk_level) }}
+  </div>
+  <p class="meta-text">
+    <strong>Transparency Note:</strong> Actual percentages come strictly from recorded PostgreSQL sessions. Predicted percentages and recovery estimates are mathematical projections based on your recent attendance sequence.
+  </p>
+  <ul class="tips-list">
+    {% for tip in insight.suggestions %}
+      <li>{{ tip }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

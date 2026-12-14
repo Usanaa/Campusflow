@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Teachers{% endblock %}
+{% block page_title %}Teacher Management{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Faculty Accounts ({{ teachers|length }})</h2>
+    <a href="{{ url_for('admin.add_teacher') }}" class="btn btn-primary">+ Add Teacher</a>
+  </div>
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search Name / Employee ID / Email</label>
+      <input type="text" id="q" name="q" value="{{ q }}" placeholder="Search teachers...">
+    </div>
+    <div class="action-group">
+      <button type="submit" class="btn btn-teal">Search</button>
+      <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  {% if not teachers %}
+    {{ empty_state('No teachers found', 'Add faculty members to start assigning subjects and classes.') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Employee ID</th><th>Full Name</th><th>Department</th><th>Designation</th><th>Access</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+            <tr>
+              <td><strong>{{ t.employee_id }}</strong></td>
+              <td>{{ t.user.full_name }}<br><small class="meta-text">{{ t.user.email }}</small></td>
+              <td>{{ t.department.code if t.department else 'N/A' }}</td>
+              <td>{{ t.designation }}</td>
+              <td>{{ status_badge('Active' if t.user.is_active else 'Inactive') }}</td>
+              <td>
+                <div class="action-group">
+                  <a href="{{ url_for('admin.teacher_detail', teacher_id=t.id) }}" class="btn btn-outline btn-sm">Activity</a>
+                  <a href="{{ url_for('admin.edit_teacher', teacher_id=t.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                  <form method="post" action="{{ url_for('admin.toggle_teacher_access', teacher_id=t.id) }}" class="inline-form">
+                    {{ csrf_input() }}
+                    <button type="submit" class="btn btn-sm {{ 'btn-danger' if t.user.is_active else 'btn-teal' }}">
+                      {{ 'Deactivate' if t.user.is_active else 'Activate' }}
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

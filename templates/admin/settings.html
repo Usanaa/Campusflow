@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}Institution Settings{% endblock %}
+{% block page_title %}Institutional Policy &amp; Settings{% endblock %}
+{% block content %}
+<div class="panel panel-lg">
+  <div class="panel-header">
+    <h2 class="panel-title">Single-Institution Configuration</h2>
+    <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline btn-sm">Change Admin Password</a>
+  </div>
+  <div class="alert alert-info">
+    CampusFlow operates as a single institution with one administrator account. Additional administrator account creation is permanently disabled.
+  </div>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="institution_name">Institution Name *</label>
+        <input type="text" id="institution_name" name="institution_name" required value="{{ settings.institution_name }}">
+      </div>
+      <div class="form-group">
+        <label for="institution_code">Institution Code *</label>
+        <input type="text" id="institution_code" name="institution_code" required value="{{ settings.institution_code }}">
+      </div>
+      <div class="form-group">
+        <label for="institution_email">Official Email</label>
+        <input type="email" id="institution_email" name="institution_email" value="{{ settings.institution_email or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="institution_phone">Phone</label>
+        <input type="text" id="institution_phone" name="institution_phone" value="{{ settings.institution_phone or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="attendance_threshold">Minimum Attendance Threshold (%) *</label>
+        <input type="number" id="attendance_threshold" name="attendance_threshold" step="0.5" min="1" max="100" required value="{{ settings.attendance_threshold }}">
+      </div>
+      <div class="form-group">
+        <label for="qr_expiry_minutes">QR Session Expiry (Minutes) *</label>
+        <input type="number" id="qr_expiry_minutes" name="qr_expiry_minutes" min="1" max="180" required value="{{ settings.qr_expiry_minutes }}">
+      </div>
+      <div class="form-group">
+        <label for="current_academic_year_id">Current Academic Year</label>
+        <select id="current_academic_year_id" name="current_academic_year_id">
+          <option value="">Not Selected</option>
+          {% for ay in academic_years %}
+            <option value="{{ ay.id }}" {{ 'selected' if settings.current_academic_year_id == ay.id }}>{{ ay.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="current_semester_id">Current Semester</label>
+        <select id="current_semester_id" name="current_semester_id">
+          <option value="">Not Selected</option>
+          {% for sem in semesters %}
+            <option value="{{ sem.id }}" {{ 'selected' if settings.current_semester_id == sem.id }}>{{ sem.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="institution_address">Address</label>
+      <textarea id="institution_address" name="institution_address" rows="2">{{ settings.institution_address or '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label for="count_od_as_present" class="checkbox-label">
+        <input id="count_od_as_present" type="checkbox" name="count_od_as_present" value="1" {{ 'checked' if settings.count_od_as_present }}>
+        Count Approved On-Duty (OD) periods as Present
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="count_approved_leave_as_present" class="checkbox-label">
+        <input id="count_approved_leave_as_present" type="checkbox" name="count_approved_leave_as_present" value="1" {{ 'checked' if settings.count_approved_leave_as_present }}>
+        Count Approved Leave (Excused) periods as Present
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

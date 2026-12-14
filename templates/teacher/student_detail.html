@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, empty_state %}
+{% block title %}Student Attendance History{% endblock %}
+{% block page_title %}Student Attendance: {{ student.register_number }}{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Student Attendance Summary">
+  {{ stat_card('Attendance %', summary.percentage ~ '%', summary.eligibility_status, 'danger' if summary.is_below_threshold else 'teal') }}
+  {{ stat_card('Present Periods', summary.present_periods, 'Out of ' ~ summary.total_conducted ~ ' conducted') }}
+  {{ stat_card('Absent Periods', summary.absent_periods, 'Threshold: ' ~ summary.threshold ~ '%', 'purple') }}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ student.user.full_name }} ({{ student.register_number }})</h2>
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-outline btn-sm">Back to Students</a>
+  </div>
+  {% if not subjects %}
+    {{ empty_state('No subject records yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Subject</th><th>Present</th><th>Total</th><th>Percentage</th></tr></thead>
+        <tbody>
+          {% for s in subjects %}
+            <tr>
+              <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+              <td>{{ s.present_periods }}</td>
+              <td>{{ s.total_conducted }}</td>
+              <td><strong>{{ s.percentage }}%</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2 class="panel-title">Recent History</h2></div>
+  {% if not history %}
+    {{ empty_state('No attendance records yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Subject</th><th>Status</th><th>Method</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td>{{ h.session.session_date }}</td>
+              <td>P{{ h.session.period_number }}</td>
+              <td>{{ h.session.subject.code }}</td>
+              <td>{{ status_badge(h.status) }}</td>
+              <td>{{ h.marked_via|upper }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

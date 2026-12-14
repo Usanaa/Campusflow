@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Teacher Activity{% endblock %}
+{% block page_title %}Teacher Profile: {{ teacher.employee_id }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">{{ teacher.user.full_name }} ({{ teacher.designation }})</h2>
+    <div class="action-group">
+      <a href="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}" class="btn btn-primary btn-sm">Edit</a>
+      <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline btn-sm">All Teachers</a>
+    </div>
+  </div>
+  <p>
+    <strong>Department:</strong> {{ teacher.department.name if teacher.department else 'N/A' }} &bull;
+    <strong>Email:</strong> {{ teacher.user.email }} &bull;
+    <strong>Status:</strong> {{ status_badge('Active' if teacher.user.is_active else 'Inactive') }}
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header"><h2 class="panel-title">Assign Subject &amp; Class</h2></div>
+    <form method="post" action="{{ url_for('admin.academics') }}">
+      {{ csrf_input() }}
+      <input type="hidden" name="action" value="assign_teacher">
+      <input type="hidden" name="teacher_id" value="{{ teacher.id }}">
+      <div class="form-group">
+        <label for="subject_id">Subject</label>
+        <select id="subject_id" name="subject_id" required>
+          {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} - {{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="class_id">Class</label>
+        <select id="class_id" name="class_id" required>
+          {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}-{{ c.section }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="semester_id">Semester</label>
+        <select id="semester_id" name="semester_id">
+          <option value="">Optional</option>
+          {% for sem in semesters %}<option value="{{ sem.id }}">{{ sem.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Assign to Teacher</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2 class="panel-title">Current Assignments ({{ assignments|length }})</h2></div>
+    {% if not assignments %}
+      {{ empty_state('No assignments yet') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Subject</th><th>Class</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for a in assignments %}
+              <tr>
+                <td>{{ a.subject.code }} - {{ a.subject.name }}</td>
+                <td>{{ a.class_group.name ~ '-' ~ a.class_group.section if a.class_group else 'N/A' }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.academics') }}" class="inline-form">
+                    {{ csrf_input() }}
+                    <input type="hidden" name="action" value="delete_assignment">
+                    <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Recent Sessions Conducted</h2></div>
+  {% if not sessions %}
+    {{ empty_state('No sessions conducted yet') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Finalized</th><th>View</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+            <tr>
+              <td>{{ s.session_date }}</td>
+              <td>P{{ s.period_number }}</td>
+              <td>{{ s.class_group.name ~ '-' ~ s.class_group.section if s.class_group else 'N/A' }}</td>
+              <td>{{ s.subject.code }}</td>
+              <td>{{ status_badge('Finalized' if s.is_finalized else 'Active') }}</td>
+              <td><a href="{{ url_for('admin.attendance_session_detail', session_id=s.id) }}" class="btn btn-outline btn-sm">Details</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

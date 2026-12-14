@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import empty_state, status_badge %}
+{% block title %}Attendance Records{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2 class="panel-title">Filter Attendance Sessions</h2></div>
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" value="{{ filters.date }}">
+    </div>
+    <div class="form-group">
+      <label for="department_id">Department</label>
+      <select id="department_id" name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if filters.department_id == d.id }}>{{ d.code }} - {{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="class_id">Class</label>
+      <select id="class_id" name="class_id">
+        <option value="">All Classes</option>
+        {% for c in classes %}<option value="{{ c.id }}" {{ 'selected' if filters.class_id == c.id }}>{{ c.name }}-{{ c.section }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="subject_id">Subject</label>
+      <select id="subject_id" name="subject_id">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if filters.subject_id == s.id }}>{{ s.code }} - {{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="action-group">
+      <button type="submit" class="btn btn-teal">Apply Filters</button>
+      <a href="{{ url_for('admin.attendance') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  {% if not sessions %}
+    {{ empty_state('No attendance sessions match your filter') }}
+  {% else %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+            <tr>
+              <td>{{ s.session_date }}</td>
+              <td>P{{ s.period_number }}</td>
+              <td>{{ s.class_group.name }}-{{ s.class_group.section }}</td>
+              <td>{{ s.subject.code }} - {{ s.subject.name }}</td>
+              <td>{{ s.teacher.user.full_name }}</td>
+              <td>{{ status_badge('Finalized' if s.is_finalized else 'Active') }}</td>
+              <td><a href="{{ url_for('admin.attendance_session_detail', session_id=s.id) }}" class="btn btn-primary btn-sm">View Records</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

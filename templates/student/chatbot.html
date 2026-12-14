@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input %}
+{% block title %}Student AI Assistant{% endblock %}
+{% block page_title %}CampusFlow Student Assistant{% endblock %}
+{% block content %}
+<section class="panel panel-lg">
+  <div class="panel-header"><h2 class="panel-title">Ask About Your Attendance &amp; Schedule</h2></div>
+  <p class="meta-text">
+    Try asking: <em>"What is my attendance percentage?"</em>, <em>"Show today's timetable"</em>, <em>"Leave and OD status"</em>, or <em>"Attendance rules"</em>.
+  </p>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label for="prompt">Your Question</label>
+      <input type="text" id="prompt" name="prompt" value="{{ prompt }}" required placeholder="Ask about your attendance, timetable, or requests...">
+    </div>
+    <button type="submit" class="btn btn-primary">Ask Assistant</button>
+  </form>
+  {% if response %}
+    <div class="mt-lg">
+      <div class="meta-text mb-sm">Source: {{ response.source }}</div>
+      <div class="chat-reply">{{ response.reply }}</div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

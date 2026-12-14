@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import csrf_input, empty_state, status_badge %}
+{% block title %}Leave Application{% endblock %}
+{% block page_title %}Apply for Leave{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Submit New Leave Request</h2></div>
+    <form method="post" enctype="multipart/form-data">
+      {{ csrf_input() }}
+      <div class="form-grid">
+        <div class="form-group"><label for="leave_start">Start Date *</label><input id="leave_start" type="date" name="start_date" required></div>
+        <div class="form-group"><label for="leave_end">End Date *</label><input id="leave_end" type="date" name="end_date" required></div>
+      </div>
+      <div class="form-group">
+        <label for="leave_type">Leave Type *</label>
+        <select id="leave_type" name="leave_type">
+          <option value="Medical Leave">Medical Leave</option>
+          <option value="Personal / Family Leave">Personal / Family Leave</option>
+          <option value="Emergency Leave">Emergency Leave</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="leave_reason">Reason *</label><textarea id="leave_reason" name="reason" rows="3" required minlength="5" placeholder="Provide clear reason for leave..."></textarea></div>
+      <div class="form-group"><label for="leave_doc">Supporting Document (PDF / PNG / JPG, optional)</label><input id="leave_doc" type="file" name="document" accept=".pdf,.png,.jpg,.jpeg"></div>
+      <button type="submit" class="btn btn-primary">Submit Leave Request</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">My Leave History ({{ leaves|length }})</h2></div>
+    {% if not leaves %}
+      {{ empty_state('No leave requests submitted yet') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Dates</th><th>Type</th><th>Status</th><th>Remarks</th><th>Doc</th></tr></thead>
+          <tbody>
+            {% for l in leaves %}
+              <tr>
+                <td>{{ l.start_date }} to {{ l.end_date }}</td>
+                <td>{{ l.leave_type }}<br><small class="meta-text">{{ l.reason }}</small></td>
+                <td>{{ status_badge(l.status) }}</td>
+                <td>{{ l.review_remarks or '-' }}</td>
+                <td>
+                  {% if l.document_path %}
+                    <a href="{{ url_for('common.serve_uploaded_document', relpath=l.document_path) }}" class="btn btn-outline btn-sm">View</a>
+                  {% else %}-{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

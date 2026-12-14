@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% from 'components/_macros.html' import stat_card, status_badge, attendance_bar, empty_state %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Student Attendance Overview">
+  {{ stat_card('Register Number', student.register_number, (student.department.code if student.department else 'N/A') ~ ' | ' ~ (student.course.code if student.course else 'General')) }}
+  {{ stat_card('Overall Attendance', summary.percentage ~ '%', summary.eligibility_status, 'danger' if summary.is_below_threshold else 'teal') }}
+  {{ stat_card('Present / Absent', summary.present_periods ~ ' / ' ~ summary.absent_periods, summary.total_conducted ~ ' periods conducted', 'purple') }}
+  {{ stat_card('Active QR Sessions', active_qr_count, 'Open for your class now') }}
+</section>
+
+{% if summary.is_below_threshold %}
+  <div class="alert alert-danger" role="alert">
+    <strong>Attendance Warning:</strong> Your overall attendance ({{ summary.percentage }}%) is below the institutional {{ summary.threshold }}% threshold. Attend the next <strong>{{ summary.shortage_classes_needed }}</strong> consecutive period(s) to recover eligibility.
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Student Profile Summary</h2>
+      <a href="{{ url_for('student.qr_submit') }}" class="btn btn-primary btn-sm">Submit QR Attendance</a>
+    </div>
+    <p>
+      <strong>Name:</strong> {{ student.user.full_name }}<br>
+      <strong>Register No:</strong> {{ student.register_number }}<br>
+      <strong>Department:</strong> {{ student.department.name if student.department else 'N/A' }}<br>
+      <strong>Course:</strong> {{ student.course.name if student.course else 'N/A' }}<br>
+      <strong>Class:</strong> {{ student.class_group.name ~ '-' ~ student.class_group.section if student.class_group else 'Unassigned' }}<br>
+      <strong>Semester:</strong> {{ student.semester.name if student.semester else 'Not Assigned' }}
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">AI Attendance Projection</h2>
+      <a href="{{ url_for('student.ai_insights') }}" class="btn btn-outline btn-sm">Full Insights</a>
+    </div>
+    <p>
+      <strong>Actual Recorded:</strong> {{ ai_risk.actual.percentage }}%<br>
+      <strong>Predicted Trend (Next {{ ai_risk.get('projection_horizon', 10) }} periods):</strong>
+      {% if ai_risk.predicted_percentage is not none %}
+        <strong>{{ ai_risk.predicted_percentage }}%</strong> ({{ status_badge(ai_risk.risk_level) }})
+      {% else %}
+        Insufficient conducted sessions yet
+      {% endif %}
+    </p>
+    <p class="meta-text">{{ ai_risk.suggestions[0] }}</p>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Subject-Wise Attendance</h2>
+      <a href="{{ url_for('student.attendance') }}" class="btn btn-outline btn-sm">Detailed History</a>
+    </div>
+    {% if not subjects %}
+      {{ empty_state('No conducted subject sessions yet') }}
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Subject</th><th>Present</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>
+            {% for s in subjects %}
+              <tr>
+                <td><strong>{{ s.subject.code }}</strong> - {{ s.subject.name }}</td>
+                <td>{{ s.present_periods }}</td>
+                <td>{{ s.total_conducted }}</td>
+                <td class="col-progress">
+                  <strong>{{ s.percentage }}%</strong>
+                  {{ attendance_bar(s.percentage, summary.threshold) }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Announcements &amp; Alerts</h2></div>
+    {% if not announcements and not recent_notifications %}
+      {{ empty_state('No announcements or alerts yet') }}
+    {% else %}
+      {% for ann in announcements %}
+        <div class="feed-item">
+          <strong>{{ ann.title }}</strong>
+          <p class="feed-item-body">{{ ann.content }}</p>
+        </div>
+      {% endfor %}
+      {% for n in recent_notifications %}
+        <div class="feed-item">
+          {{ status_badge(n.category) }} <strong>{{ n.title }}</strong>
+          <p class="feed-item-body">{{ n.message }}</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
