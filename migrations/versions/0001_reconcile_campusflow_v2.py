@@ -7,6 +7,8 @@ Create Date: 2026-12-13 20:15:00
 
 from alembic import op
 import sqlalchemy as sa
+from database import db
+import models
 
 
 revision = "0001_reconcile_campusflow_v2"
@@ -29,6 +31,10 @@ def _has_index(insp, table: str, index_name: str) -> bool:
 
 def upgrade():
     bind = op.get_bind()
+
+    # Create any missing model tables without deleting existing data
+    db.metadata.create_all(bind=bind)
+
     insp = sa.inspect(bind)
 
     # 1. Reconcile `users` (preserve existing admin user & password_hash)
